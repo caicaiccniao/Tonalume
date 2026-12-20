@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>桌面歌词</title>
+  <style>
+    html, body { margin: 0; height: 100%; background: transparent; overflow: hidden;
+      font-family: "Segoe UI", "Microsoft YaHei", system-ui, sans-serif; user-select: none; }
+    #wrap { height: 100vh; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 0 30px; }
+    #line { font-size: 32px; font-weight: 600; color: #fff; letter-spacing: 1px;
+      text-shadow: 0 2px 10px rgba(0,0,0,.7), 0 0 24px rgba(0,0,0,.4); }
+    #next { margin-top: 10px; font-size: 17px; color: rgba(255,255,255,.55); }
+  </style>
+</head>
+<body>
+  <div id="wrap">
+    <div id="line"></div>
+    <div id="next"></div>
+  </div>
+  <script src="lyrics.js"></script>
+</body>
+</html>

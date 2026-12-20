@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src blob:;" />
+  <title>Tonalume</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- 自绘标题栏 -->
+  <header id="titlebar" class="drag">
+    <div class="titlebar-title">
+      <img src="icon.png" class="titlebar-icon" alt="" />
+      <span>Tonalume</span>
+    </div>
+    <div class="win-controls no-drag">
+      <button id="btnMin" class="win-btn" title="最小化">&#x2013;</button>
+      <button id="btnMax" class="win-btn" title="最大化">&#x25A1;</button>
+      <button id="btnClose" class="win-btn win-close" title="关闭">&#x2715;</button>
+    </div>
+  </header>
+
+  <div id="layout">
+    <!-- 侧栏 -->
+    <aside id="sidebar">
+      <nav class="nav">
+        <button class="nav-btn active" data-view="songs">♪ 歌曲</button>
+        <button class="nav-btn" data-view="albums">▣ 专辑</button>
+        <button class="nav-btn" data-view="artists">◉ 歌手</button>
+      </nav>
+      <div class="sidebar-actions">
+        <button id="btnAddFolder" class="action-btn">+ 添加文件夹</button>
+        <button id="btnAddFiles" class="action-btn">+ 添加文件</button>
+        <button id="btnImportM3u" class="action-btn">⇪ 导入 m3u</button>
+        <button id="btnExportM3u" class="action-btn">⇩ 导出 m3u</button>
+        <button id="btnSettings" class="action-btn">⚙ 设置</button>
+      </div>
+      <div id="deviceLine" class="sidebar-meta"></div>
+    </aside>
+
+    <!-- 主区域 -->
+    <main id="main">
+      <!-- 正在播放 -->
+      <section id="nowPlaying">
+        <div id="coverWrap">
+          <img id="cover" src="icon.png" alt="封面" />
+        </div>
+        <div id="trackMeta">
+          <div id="trackTitle">未在播放</div>
+          <div id="trackArtist">—</div>
+          <div id="trackAlbum"></div>
+          <div id="badges">
+            <span id="formatBadge" class="badge hidden"></span>
+            <span id="rateBadge" class="badge hidden"></span>
+          </div>
+        </div>
+        <canvas id="spectrum" width="360" height="120"></canvas>
+        <div id="heroActions">
+          <button id="btnLyrics" class="ghost-btn">歌词</button>
+          <button id="btnDesktopLyrics" class="ghost-btn">桌面歌词</button>
+        </div>
+      </section>
+
+      <!-- 列表 / 歌词 -->
+      <section id="content">
+        <div id="viewToolbar">
+          <input id="searchBox" type="text" placeholder="搜索标题 / 歌手 / 专辑…" />
+          <select id="sortSelect">
+            <option value="order">添加顺序</option>
+            <option value="title">按标题</option>
+            <option value="artist">按歌手</option>
+            <option value="album">按专辑</option>
+            <option value="duration">按时长</option>
+          </select>
+        </div>
+        <ul id="trackList" class="list"></ul>
+        <div id="albumGrid" class="grid hidden"></div>
+        <div id="artistGrid" class="grid hidden"></div>
+        <div id="lyricsPanel" class="hidden">
+          <div id="lyricsLines"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- 底部控制条 -->
+  <footer id="bottombar">
+    <div class="bar-left">
+      <button id="btnPrev" class="ctrl-btn" title="上一首">⏮</button>
+      <button id="btnPlay" class="ctrl-btn play" title="播放/暂停">▶</button>
+      <button id="btnNext" class="ctrl-btn" title="下一首">⏭</button>
+    </div>
+    <div class="bar-progress">
+      <span id="timeCurrent">0:00</span>
+      <input id="progress" type="range" min="0" max="1000" value="0" />
+      <span id="timeTotal">0:00</span>
+    </div>
+    <div class="bar-right">
+      <button id="btnMode" class="ctrl-btn small" title="播放模式">🔁</button>
+      <button id="btnMute" class="ctrl-btn small" title="静音">🔊</button>
+      <input id="volume" type="range" min="0" max="100" value="80" />
+      <select id="qualitySelect" title="音质">
+        <option value="auto">音质:直通</option>
+        <option value="44100">44.1kHz</option>
+        <option value="48000">48kHz</option>
+        <option value="96000">96kHz</option>
+        <option value="192000">192kHz</option>
+      </select>
+      <select id="deviceSelect" title="输出设备"></select>
+    </div>
+  </footer>
+
+  <!-- 设置面板 -->
+  <div id="settingsOverlay" class="overlay hidden">
+    <div id="settingsPanel" class="glass-panel">
+      <div class="panel-head">
+        <span>设置</span>
+        <button id="btnCloseSettings" class="win-btn">✕</button>
+      </div>
+      <div class="panel-body">
+        <div class="setting-row">
+          <label>均衡器</label>
+          <div id="eqSliders"></div>
+          <div class="eq-presets">
+            <button data-preset="flat">平直</button>
+            <button data-preset="rock">摇滚</button>
+            <button data-preset="pop">流行</button>
+            <button data-preset="bass">低音</button>
+          </div>
+        </div>
+        <div class="setting-row inline">
+          <label>ReplayGain（响度均衡）</label>
+          <input id="replaygainToggle" type="checkbox" />
+        </div>
+        <div class="setting-row inline">
+          <label>WASAPI 独占（bit-perfect）</label>
+          <input id="exclusiveToggle" type="checkbox" />
+        </div>
+        <div class="setting-row inline">
+          <label>玻璃强度</label>
+          <input id="glassIntensity" type="range" min="0" max="100" value="60" />
+        </div>
+        <div class="setting-row inline">
+          <label>深色主题</label>
+          <input id="darkToggle" type="checkbox" checked />
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="renderer.js"></script>
+</body>
+</html>

@@ -1,0 +1,39 @@
+name: 🐛 Bug 报告
+description: 报告一个问题（界面异常 / 崩溃 / 播放异常等）
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        感谢反馈！请尽量描述清楚，能附上截图更好。
+  - type: input
+    id: version
+    attributes:
+      label: 版本
+      placeholder: 3.0.0
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: 问题描述
+      description: 发生了什么、你期望发生什么
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 复现步骤
+      placeholder: |
+        1. 打开 …
+        2. 点击 …
+        3. 看到 …
+  - type: input
+    id: env
+    attributes:
+      label: 环境
+      placeholder: Windows 版本 / 音频输出设备 / 音频格式
+  - type: textarea
+    id: extra
+    attributes:
+      label: 其他信息 / 截图

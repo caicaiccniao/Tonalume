@@ -1,0 +1,37 @@
+# 用户数据（曲库 / 配置 / 缩略图缓存，含本机路径，绝不提交）
+data/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# PyInstaller 构建产物
+build/
+dist/
+*.spec.bak
+
+# 安装器 / MSIX 产物
+release/
+*.msix
+*.msixupload
+*.appx
+*.appxupload
+*.pfx
+*.cer
+
+# 旧前端依赖
+legacy/electron/node_modules/
+
+# MSIX 组装目录（构建产物）
+packaging/msix/layout/
+
+# IDE / OS
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini
+.DS_Store
+*.log

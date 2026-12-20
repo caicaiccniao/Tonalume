@@ -1,0 +1,12 @@
+{
+  "name": "tonalume-electron",
+  "version": "1.0.0",
+  "description": "Tonalume v3 前端（Electron + 毛玻璃 UI）",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron . --no-sandbox"
+  },
+  "devDependencies": {
+    "electron": "^28.3.3"
+  }
+}
