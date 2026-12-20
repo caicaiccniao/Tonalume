@@ -552,6 +552,15 @@ def main():
 def _run_gui():
     _boot_log("start frozen=%s base=%s data=%s exe=%s cwd=%s" % (
         getattr(sys, "frozen", False), BASE, DATA_DIR, sys.executable, os.getcwd()))
+    # MSIX / WindowsApps 下 qt.conf 无法生成，显式把 PySide6 目录加入 DLL 搜索路径，否则 QML 插件依赖加载失败
+    if getattr(sys, "frozen", False):
+        _qt_dir = os.path.join(BASE, "PySide6")
+        if os.path.isdir(_qt_dir):
+            try:
+                os.add_dll_directory(_qt_dir)
+            except Exception:
+                pass
+            os.environ["PATH"] = _qt_dir + os.pathsep + os.environ.get("PATH", "")
     from PySide6.QtQuickControls2 import QQuickStyle
     QQuickStyle.setStyle("Basic")
 

@@ -12,8 +12,8 @@ os.makedirs(OUT, exist_ok=True)
 
 def load_master():
     im = Image.open(ICON).convert("RGBA")
-    # 放大到 512 作为主素材，保证各尺寸下清晰
-    return im.resize((512, 512), Image.LANCZOS)
+    # 统一到 1024 主图，保证各尺寸资源清晰
+    return im.resize((1024, 1024), Image.LANCZOS)
 
 
 def bg(size, top=(26, 28, 40), bottom=(44, 34, 70)):
