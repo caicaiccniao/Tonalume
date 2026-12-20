@@ -18,7 +18,34 @@ from PySide6.QtGui import QSurfaceFormat
 from PySide6.QtWidgets import QApplication
 from PySide6.QtQml import QQmlApplicationEngine
 
+import traceback as _traceback
+
 from player_core import Player, EQ_FREQS, _initial_of
+
+_BOOT_LOG = None
+
+
+def _boot_log(msg):
+    """启动诊断日志：写到 %LOCALAPPDATA%\\Tonalume\\boot.log（失败则 temp）。"""
+    global _BOOT_LOG
+    try:
+        if _BOOT_LOG is None:
+            for _base in (os.environ.get("LOCALAPPDATA"), os.environ.get("TEMP"),
+                          os.path.dirname(sys.executable)):
+                if not _base:
+                    continue
+                try:
+                    _c = os.path.join(_base, "Tonalume")
+                    os.makedirs(_c, exist_ok=True)
+                    _BOOT_LOG = os.path.join(_c, "boot.log")
+                    break
+                except Exception:
+                    continue
+        if _BOOT_LOG:
+            with open(_BOOT_LOG, "a", encoding="utf-8") as _fh:
+                _fh.write("[%s] %s\n" % (time.strftime("%Y-%m-%d %H:%M:%S"), msg))
+    except Exception:
+        pass
 
 BASE = os.path.dirname(os.path.abspath(__file__))
 if getattr(sys, "frozen", False):
@@ -27,14 +54,33 @@ if getattr(sys, "frozen", False):
 
 
 def _data_dir():
-    """用户数据目录：源码运行走 ./data；打包版走 %APPDATA%/Tonalume；可用环境变量覆盖。"""
+    """用户数据目录：源码运行走 ./data；打包版按 %APPDATA% → %LOCALAPPDATA% → 程序目录 → 临时目录 依次尝试可写位置。"""
     env = os.environ.get("TONALUME_DATA_DIR")
     if env:
         return env
-    if getattr(sys, "frozen", False):
-        appdata = os.environ.get("APPDATA") or os.path.expanduser("~")
-        return os.path.join(appdata, "Tonalume")
-    return os.path.join(BASE, "data")
+    if not getattr(sys, "frozen", False):
+        return os.path.join(BASE, "data")
+    candidates = []
+    for _base in (os.environ.get("APPDATA"), os.environ.get("LOCALAPPDATA")):
+        if _base:
+            candidates.append(os.path.join(_base, "Tonalume"))
+    candidates.append(os.path.join(os.path.dirname(sys.executable), "data"))
+    try:
+        import tempfile
+        candidates.append(os.path.join(tempfile.gettempdir(), "Tonalume"))
+    except Exception:
+        pass
+    for _c in candidates:
+        try:
+            os.makedirs(_c, exist_ok=True)
+            _probe = os.path.join(_c, ".write_test")
+            with open(_probe, "w", encoding="utf-8") as _fh:
+                _fh.write("ok")
+            os.remove(_probe)
+            return _c
+        except Exception:
+            continue
+    return candidates[0]
 
 
 DATA_DIR = _data_dir()
@@ -494,6 +540,18 @@ class Backend(QObject):
 
 
 def main():
+    try:
+        _run_gui()
+    except SystemExit:
+        raise
+    except BaseException:
+        _boot_log("FATAL:\n" + _traceback.format_exc())
+        raise
+
+
+def _run_gui():
+    _boot_log("start frozen=%s base=%s data=%s exe=%s cwd=%s" % (
+        getattr(sys, "frozen", False), BASE, DATA_DIR, sys.executable, os.getcwd()))
     from PySide6.QtQuickControls2 import QQuickStyle
     QQuickStyle.setStyle("Basic")
 
@@ -521,12 +579,36 @@ def main():
         app_icon = app.style().standardIcon(QStyle.SP_MediaVolume)
     app.setWindowIcon(app_icon)
 
-    backend = Backend()
+    try:
+        backend = Backend()
+    except Exception as _boot_err:
+        try:
+            import ctypes
+            ctypes.windll.user32.MessageBoxW(
+                0,
+                "Tonalume 无法初始化数据目录：\n%s\n\n请检查 %%APPDATA%% 或程序目录的写入权限，"
+                "也可以设置环境变量 TONALUME_DATA_DIR 指向一个可写目录。" % _boot_err,
+                "Tonalume · 玻璃音匣",
+                0x10,
+            )
+        except Exception:
+            pass
+        raise
 
     view = QQmlApplicationEngine()
+    try:
+        view.warnings.connect(lambda _w: _boot_log("QML warnings: " + " || ".join(str(x) for x in _w)))
+    except Exception:
+        pass
+    try:
+        view.objectCreationFailed.connect(lambda _u: _boot_log("QML objectCreationFailed: " + _u.toString()))
+    except Exception:
+        pass
     view.rootContext().setContextProperty("backend", backend)
     view.load(QUrl.fromLocalFile(os.path.join(BASE, "qml", "main.qml")))
+    _boot_log("qml loaded, rootObjects=%d" % len(view.rootObjects()))
     if not view.rootObjects():
+        _boot_log("QML load failed, exiting")
         sys.exit(1)
 
     win = view.rootObjects()[0]  # QQuickWindow
