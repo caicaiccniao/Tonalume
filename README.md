@@ -128,8 +128,12 @@ makeappx pack /d packaging\msix\layout /p release\Tonalume-3.0.0.msix /o
 
 ## 🤝 参与 / 支持
 
-- 欢迎提 Issue 反馈问题或想法
-- 喜欢这个项目？欢迎点个 ⭐ 或通过 [GitHub Sponsors](../../) / 爱发电支持我继续更新
+- 欢迎 [提 Issue](../../issues) 反馈问题或想法，也欢迎点个 ⭐ Star
+- 喜欢这个项目、想支持我继续更新？欢迎来 **爱发电** 请我喝杯咖啡：
+
+  👉 **[https://afdian.com/a/tonalume](https://afdian.com/a/tonalume)**
+
+  你的支持会用在：新功能开发、系统适配、界面打磨与日常维护。
 
 ---
 
